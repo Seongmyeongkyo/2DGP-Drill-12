@@ -57,7 +57,7 @@ class Zombie:
 
     def update(self):
         self.frame = (self.frame + FRAMES_PER_ACTION * ACTION_PER_TIME * game_framework.frame_time) % FRAMES_PER_ACTION
-        # fill here
+        self.bt.run() # 매 frame마다 행동트리를 root부터 시작해서 실행함.
 
 
     def draw(self):
@@ -81,31 +81,47 @@ class Zombie:
 
 
     def set_target_location(self, x=None, y=None):
-        # 여기를 채우시오.
+        if not x or not y:
+            raise ValueError('목적위치가 설정되어야 합니다.')
+        self.tx, self.ty = x, y
+        return BehaviorTree.SUCCESS # 목적지 설정 성공
         pass
 
 
 
-    def distance_less_than(self, x1, y1, x2, y2, r):
-        # 여기를 채우시오.
+    # 거리 비교 함수
+    def distance_less_than(self, x1, y1, x2, y2, r): # r은 미터 단위
+        distance2 = (x1 - x2)**2 + (y1 - y2)**2
+        return distance2 < (PIXEL_PER_METER * r)**2
         pass
 
 
 
     def move_little_to(self, tx, ty):
         # 여기를 채우시오.
-        pass
+        distance = RUN_SPEED_PPS * game_framework.frame_time
+        self.dir = math.atan2(ty - self.y, tx - self.x) # 각도 구하기
+        self.x += distance * math.cos(self.dir)
+        self.y += distance * math.sin(self.dir)
 
 
 
     def move_to(self, r=0.5):
-        # 여기를 채우시오.
+        # frame_time 을 고려하여 이동거리 계산
+        self.state = 'Walk' # 디버그 출력
+        self.move_little_to(self.tx, self.ty) # 목표 지점으로 조금 이동
+        if self.distance_less_than(self.tx, self.ty, self.x, self.y, r):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.RUNNING
         pass
 
 
 
     def set_random_location(self):
-        # 여기를 채우시오.
+        self.tx = random.randint(100, 900)
+        self.ty = random.randint(100, 700)
+        return BehaviorTree.SUCCESS
         pass
 
 
@@ -125,7 +141,16 @@ class Zombie:
 
 
     def build_behavior_tree(self):
-        # 여기를 채우시오.
+        # 목표 지점 (1000, 1000)을 설정하는 액션 노드 생성
+        a1 = Action('Set Target Location', self.set_target_location, 500, 500)
+        a2 = Action('Move To', self.move_to, 0.5) # 목표 지점으로 이동하는 액션 노드 생성
+
+        move_to_target_location = Sequence('Move To Target', a1, a2)
+
+        a3 = Action('Set Random Location', self.set_random_location)
+
+        root = wander = Sequence('Wander', a3, a2)
+        self.bt = BehaviorTree(root)
         pass
 
 
