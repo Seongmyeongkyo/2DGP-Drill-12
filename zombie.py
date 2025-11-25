@@ -5,6 +5,7 @@ import math
 import game_framework
 import game_world
 from behavior_tree import BehaviorTree, Action, Sequence, Condition, Selector
+import common
 
 
 # zombie Run Speed
@@ -46,7 +47,10 @@ class Zombie:
 
 
         self.tx, self.ty = 1000, 1000
-        # 여기를 채우시오.
+
+        self.patrol_location = [(43, 274), (1118, 274), (1050,494), (575, 804), (235, 991), (575, 804), (1050,494),
+                                (1118, 274)]
+        self.loc_no = 0
 
         self.build_behavior_tree()
 
@@ -67,6 +71,7 @@ class Zombie:
             Zombie.images[self.state][int(self.frame)].draw(self.x, self.y, 100, 100)
         self.font.draw(self.x - 10, self.y + 60, f'{self.ball_count}', (0, 0, 255))
         Zombie.marker_image.draw(self.tx+25, self.ty-25)
+        draw_circle(self.x, self.y, int(7.0 * PIXEL_PER_METER), 255, 255, 255)
 
 
 
@@ -125,18 +130,27 @@ class Zombie:
         pass
 
 
-    def is_boy_nearby(self, distance):
-        # 여기를 채우시오.
+    def if_boy_nearby(self, distance):
+        if self.distance_less_than(common.boy.x, common.boy.y, self.x, self.y, distance):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
         pass
 
 
     def move_to_boy(self, r=0.5):
-        # 여기를 채우시오.
+        self.move_little_to(common.boy.x, common.boy.y)
+        if self.distance_less_than(common.boy.x, common.boy.y, self.x, self.y, r):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.RUNNING
         pass
 
 
     def get_patrol_location(self):
-        # 여기를 채우시오.
+        self.tx, self.ty = self.patrol_location[self.loc_no]
+        self.loc_no = (self.loc_no + 1) % len(self.patrol_location)
+        return BehaviorTree.SUCCESS
         pass
 
 
@@ -149,7 +163,19 @@ class Zombie:
 
         a3 = Action('Set Random Location', self.set_random_location)
 
-        root = wander = Sequence('Wander', a3, a2)
+        wander = Sequence('Wander', a3, a2)
+
+        c1 = Condition('소년이 근처에 있는가?', self.if_boy_nearby, 7)
+        a4 = Action('소년을 추적', self.move_to_boy)
+        chase_boy_if_nearby = Sequence('소년이 가까이 있으면 소년을 추적', c1, a4)
+
+        root = chase_if_boy_near_or_wander = Selector('소년이 가까이 있으면 추적하고, 아니면 배회', chase_boy_if_nearby, wander)
+
+        a5 = Action('Get Patrol Location', self.get_patrol_location)
+        patrol = Sequence('Patrol', a5, a2)
+        root = chase_boy_if_nearby_or_patrol = Selector('소년이 가까이 있으면 추적하고, 아니면 순찰', chase_boy_if_nearby, patrol)
+
+
         self.bt = BehaviorTree(root)
         pass
 
