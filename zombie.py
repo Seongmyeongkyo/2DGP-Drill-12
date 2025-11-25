@@ -137,6 +137,12 @@ class Zombie:
             return BehaviorTree.FAIL
         pass
 
+    def if_boy_faraway(self, distance):
+        if not self.distance_less_than(common.boy.x + int(distance * PIXEL_PER_METER), common.boy.y + int(distance * PIXEL_PER_METER), self.x, self.y, distance):
+            return BehaviorTree.SUCCESS
+        else:
+            return BehaviorTree.FAIL
+
 
     def move_to_boy(self, r=0.5):
         self.move_little_to(common.boy.x, common.boy.y)
@@ -154,6 +160,7 @@ class Zombie:
         pass
 
 
+
     def build_behavior_tree(self):
         # 목표 지점 (1000, 1000)을 설정하는 액션 노드 생성
         a1 = Action('Set Target Location', self.set_target_location, 500, 500)
@@ -166,15 +173,19 @@ class Zombie:
         wander = Sequence('Wander', a3, a2)
 
         c1 = Condition('소년이 근처에 있는가?', self.if_boy_nearby, 7)
+        c2 = Condition('소년이 좀비보다 공의 개수가 많은가?', self.compare_ball_count)
         a4 = Action('소년을 추적', self.move_to_boy)
-        chase_boy_if_nearby = Sequence('소년이 가까이 있으면 소년을 추적', c1, a4)
+        chase_boy_if_nearby = Sequence('소년이 가까이 있으면 공 개수 비교', c1, c2)
 
-        root = chase_if_boy_near_or_wander = Selector('소년이 가까이 있으면 추적하고, 아니면 배회', chase_boy_if_nearby, wander)
+        chase_if_boy_near_or_wander = Selector('소년이 가까이 있으면 공 개수 비교, 아니면 배회', chase_boy_if_nearby, wander)
 
         a5 = Action('Get Patrol Location', self.get_patrol_location)
         patrol = Sequence('Patrol', a5, a2)
         root = chase_boy_if_nearby_or_patrol = Selector('소년이 가까이 있으면 추적하고, 아니면 순찰', chase_boy_if_nearby, patrol)
 
+        a6 = Action('Compare Ball Count', self.compare_ball_count)
+
+        root = compare_ball = Selector('Compare Ball', a6, chase_if_boy_near_or_wander)
 
         self.bt = BehaviorTree(root)
         pass
