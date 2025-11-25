@@ -138,7 +138,7 @@ class Zombie:
         pass
 
     def if_boy_faraway(self, distance):
-        if not self.distance_less_than(common.boy.x + int(distance * PIXEL_PER_METER), common.boy.y + int(distance * PIXEL_PER_METER), self.x, self.y, distance):
+        if not self.distance_less_than(common.boy.x, common.boy.y, self.x, self.y, distance):
             return BehaviorTree.SUCCESS
         else:
             return BehaviorTree.FAIL
@@ -166,7 +166,7 @@ class Zombie:
             return BehaviorTree.SUCCESS
         else:
             self.if_boy_faraway(7)
-            self.move_little_to(common.boy.x - 7, common.boy.y - 7)
+            self.move_little_to(common.boy.x + int(7 * PIXEL_PER_METER), common.boy.y + int(7 * PIXEL_PER_METER))
             return BehaviorTree.FAIL
         pass
 
