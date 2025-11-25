@@ -160,7 +160,14 @@ class Zombie:
         pass
 
     def compare_ball_count(self):
-
+        if self.ball_count >= common.boy.ball_count:
+            self.if_boy_nearby(7)
+            self.move_little_to(common.boy.x, common.boy.y)
+            return BehaviorTree.SUCCESS
+        else:
+            self.if_boy_faraway(7)
+            self.move_little_to(common.boy.x - 7, common.boy.y - 7)
+            return BehaviorTree.FAIL
         pass
 
     def build_behavior_tree(self):
