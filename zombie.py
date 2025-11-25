@@ -159,7 +159,9 @@ class Zombie:
         return BehaviorTree.SUCCESS
         pass
 
+    def compare_ball_count(self):
 
+        pass
 
     def build_behavior_tree(self):
         # 목표 지점 (1000, 1000)을 설정하는 액션 노드 생성
