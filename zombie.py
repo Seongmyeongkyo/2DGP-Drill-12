@@ -170,6 +170,7 @@ class Zombie:
             return BehaviorTree.FAIL
         pass
 
+
     def build_behavior_tree(self):
         # 목표 지점 (1000, 1000)을 설정하는 액션 노드 생성
         a1 = Action('Set Target Location', self.set_target_location, 500, 500)
